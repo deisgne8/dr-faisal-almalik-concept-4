@@ -6,8 +6,35 @@ const deck = document.querySelector('.hero-deck');
 const menu = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.site-nav');
 
-menu.addEventListener('click', () => { const open = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', open); });
-nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+function closeMenu() {
+  nav.classList.remove('open');
+  menu.setAttribute('aria-expanded', 'false');
+}
+menu.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  menu.setAttribute('aria-expanded', String(open));
+});
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && nav.classList.contains('open')) {
+    closeMenu();
+    menu.focus();
+  }
+});
+document.addEventListener('click', event => {
+  if (!event.target.closest('.site-header')) closeMenu();
+});
+matchMedia('(max-width: 1150px)').addEventListener('change', closeMenu);
+const primaryLinks = [...nav.querySelectorAll('a:not(.nav-signin):not(.nav-arabic)')];
+function syncActiveLink() {
+  const hash = location.hash || '#top';
+  primaryLinks.forEach(link => {
+    if (link.hash === hash) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('hashchange', syncActiveLink);
+syncActiveLink();
 
 let target = 0, current = 0;
 function clamp(v,min=0,max=1){ return Math.min(max,Math.max(min,v)); }
